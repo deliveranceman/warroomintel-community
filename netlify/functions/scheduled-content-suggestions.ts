@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
 import { cleanAIOutput } from '../lib/clean-ai-output'
+import { MODEL_CHEAP } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -70,7 +71,7 @@ Return ONLY valid JSON. No markdown, no explanation.`
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: 'claude-haiku-4-5-20251001',
+      model: MODEL_CHEAP,
       max_tokens: 800,
       system: ministryContext,
       messages: [{ role: 'user', content: prompt }],

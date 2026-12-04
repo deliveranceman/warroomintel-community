@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin2, CORS } from './_shared/access'
+import { MODEL_STANDARD } from '../lib/models'
 
 const { url: sbUrl, serviceRoleKey: sbKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -79,7 +80,7 @@ Return this exact JSON (no markdown, no extra text):
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5',
+        model: MODEL_STANDARD,
         max_tokens: 1200,
         system: systemPrompt,
         messages: [{ role: 'user', content: userPrompt }],
@@ -111,7 +112,7 @@ Return this exact JSON (no markdown, no extra text):
       also_known_as:     enriched.also_known_as   || null,
       ai_notes:          mergedNotes,
       enrichment_status: 'complete',
-      ai_model_used:     'claude-sonnet-4-5',
+      ai_model_used:     MODEL_STANDARD,
       ai_generated_at:   new Date().toISOString(),
     }
 

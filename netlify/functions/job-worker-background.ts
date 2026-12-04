@@ -18,6 +18,7 @@ import { runGatewayInvestigation } from './_shared/gatewayInvestigate'
 import { runDeliveranceProtocol } from './_shared/deliveranceProtocol'
 import { runAskSol } from './_shared/askSol'
 import { runGenerateDocument } from './_shared/generateDocument'
+import { MODEL_STANDARD } from '../lib/models'
 
 const { url: sbUrl, serviceRoleKey: sbKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -193,7 +194,7 @@ async function runPatristicScan(client: ReturnType<typeof sb>, job: any): Promis
       stage:        'complete',
       progress:     100,
       completed_at: new Date().toISOString(),
-      model_used:   'claude-sonnet-4-5',
+      model_used:   MODEL_STANDARD,
       tokens_used:  tokensUsed,
       cost_estimate: totalCostUsd,
       result_json:  {

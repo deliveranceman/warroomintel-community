@@ -1,11 +1,12 @@
 import { costUsd, logAiUsage } from '../../lib/ai-cost'
+import { MODEL_CHEAP, MODEL_STANDARD, MODEL_HEAVY } from '../../lib/models'
 
 export type SolTier = 'cheap' | 'standard' | 'heavy'
 
-// Single source-of-truth model map. Swap HEAVY_MODEL when ready.
-const CHEAP_MODEL    = 'claude-haiku-4-5'
-const STANDARD_MODEL = 'claude-sonnet-4-5'
-const HEAVY_MODEL    = 'claude-sonnet-4-5'  // reserved — swap to a future model here
+// Model IDs live in netlify/lib/models.ts (env-overridable). Do not hard-code here.
+const CHEAP_MODEL    = MODEL_CHEAP
+const STANDARD_MODEL = MODEL_STANDARD
+const HEAVY_MODEL    = MODEL_HEAVY
 
 const MODEL_MAP: Record<SolTier, string> = {
   cheap:    CHEAP_MODEL,

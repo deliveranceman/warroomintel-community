@@ -4,6 +4,7 @@ import { pickSolModel } from '../lib/sol-model'
 import { cleanAIOutput } from '../lib/clean-ai-output'
 import { assembleWRIContext } from './_shared/assembleWRIContext'
 import { requireAuth } from './_shared/access'
+import { MODEL_CHEAP } from '../lib/models'
 
 const { token: airtableToken } = JSON.parse(process.env.AIRTABLE || '{}')
 const { url: _sbUrl, serviceRoleKey: _sbKey } = JSON.parse(process.env.SUPABASE || '{}')
@@ -188,7 +189,7 @@ You are direct, authoritative, and speak as a seasoned deliverance minister with
         'anthropic-beta': 'prompt-caching-2024-07-31',
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: MODEL_CHEAP,
         max_tokens: 800,
         system: [{ type: 'text', text: solSystemWithContext, cache_control: { type: 'ephemeral' } }],
         messages: solMessages,

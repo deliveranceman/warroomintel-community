@@ -1,5 +1,6 @@
 import { generateSlug } from './spiritWrite'
 import { solCall } from './solClient'
+import { MODEL_STANDARD } from '../../lib/models'
 
 // Window scanning constants — exported so callers can use them
 export const WINDOW_SIZE    = 8000
@@ -202,7 +203,7 @@ export async function stageCandidates(
       source_name:     sourceName,
       status:          inArchive ? 'duplicate' : 'pending',
       duplicate_of:    inArchive ? mention.name : null,
-      ai_model_used:   'claude-sonnet-4-5',
+      ai_model_used:   MODEL_STANDARD,
       ai_generated_at: new Date().toISOString(),
     })
 

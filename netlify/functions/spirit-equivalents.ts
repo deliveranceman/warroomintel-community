@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@supabase/supabase-js'
 import { requireAuth } from './_shared/access'
+import { MODEL_STANDARD } from '../lib/models'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -48,7 +49,7 @@ If no equivalents exist with confidence 6+, return an empty equivalents array.`
 
   try {
     const response = await client.messages.create({
-      model: 'claude-sonnet-4-5',
+      model: MODEL_STANDARD,
       max_tokens: 1000,
       messages: [{ role: 'user', content: prompt }],
     })

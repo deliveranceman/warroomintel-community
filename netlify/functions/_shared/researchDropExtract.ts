@@ -2,6 +2,7 @@ import { normalizeName, GENERIC_BLOCKLIST, buildWindows, scanOnce, isInSupabaseA
 import { ResearchDropCheckpoint, BUDGET_MS, SCAN_CONCURRENCY } from './researchDropTypes'
 import { extractSpiritFromSource } from './extractSpiritFromSource'
 import { layer2ToProposedFields } from './layer2ToProposedFields'
+import { MODEL_STANDARD } from '../../lib/models'
 
 const CHUNK_SIZE    = 500
 const CHUNK_OVERLAP = 50
@@ -368,7 +369,7 @@ export async function runResearchDropSpirits(client: any, job: any): Promise<voi
           source_name:     bookTitle,
           status:          'pending',
           is_adversarial:  isAdversarial,
-          ai_model_used:   'claude-sonnet-4-5',
+          ai_model_used:   MODEL_STANDARD,
           ai_generated_at: new Date().toISOString(),
           possible_duplicate_of:         possibleDupSlug,
           possible_duplicate_confidence: possibleDupSlug ? 3 : null,
@@ -412,7 +413,7 @@ export async function runResearchDropSpirits(client: any, job: any): Promise<voi
       stage:         'complete',
       progress:      100,
       completed_at:  new Date().toISOString(),
-      model_used:    'claude-sonnet-4-5',
+      model_used:    MODEL_STANDARD,
       tokens_used:   tokensUsed,
       cost_estimate: totalCostUsd,
       result_json:   {

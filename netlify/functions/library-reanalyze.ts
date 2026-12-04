@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireTier } from './_shared/access'
+import { MODEL_CHEAP } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -187,7 +188,7 @@ export default async function handler(req: Request) {
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model:      'claude-haiku-4-5-20251001',
+          model:      MODEL_CHEAP,
           max_tokens: 1000,
           system:     'You are a deliverance ministry document analyst. Return ONLY valid JSON. No markdown, no code fences.',
           messages:   [{ role: 'user', content: AI_PROMPT(extractedText.slice(0, 8000)) }],

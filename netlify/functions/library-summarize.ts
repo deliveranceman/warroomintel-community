@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin2, CORS } from './_shared/access'
 import { buildWindows, scanOnce, stageCandidates, WINDOW_SIZE } from './_shared/patristicScan'
+import { MODEL_STANDARD } from '../lib/models'
 
 const { url: sbUrl, serviceRoleKey: sbKey } = JSON.parse(process.env.SUPABASE || '{}')
 const { token: airtableToken }              = JSON.parse(process.env.AIRTABLE || '{}')
@@ -100,7 +101,7 @@ export default async function handler(req: Request) {
     await client.from('resources').update({
       summary_status:  'complete',
       ai_summary:      firstParsed,
-      ai_model_used:   'claude-sonnet-4-5',
+      ai_model_used:   MODEL_STANDARD,
       ai_generated_at: new Date().toISOString(),
     }).eq('id', resourceId)
 

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { MODEL_CHEAP } from '../lib/models'
 import { requireAdmin2, CORS as HEADERS } from './_shared/access'
 import { findDuplicateResource } from './_shared/resourceDedup'
 import { extractTextFromFile } from './_shared/fileText'
@@ -220,7 +221,7 @@ topic must be from: Soul Ties, Generational Curses, Forgiveness, Ungodly Vows, F
                 'anthropic-version': '2023-06-01',
               },
               body: JSON.stringify({
-                model: 'claude-haiku-4-5-20251001',
+                model: MODEL_CHEAP,
                 max_tokens: 1000,
                 system: 'You are a deliverance ministry document analyst. Return ONLY valid JSON. No markdown, no code fences, no explanation. Start with { and end with }.',
                 messages: [{ role: 'user', content: aiPrompt }],

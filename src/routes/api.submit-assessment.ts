@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { createClient } from '@supabase/supabase-js'
 import { requireAuth } from '../../netlify/functions/_shared/access'
+import { MODEL_CHEAP } from '../../netlify/lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -423,7 +424,7 @@ export const Route = createFileRoute('/api/submit-assessment')({
                   'anthropic-version': '2023-06-01',
                 },
                 body: JSON.stringify({
-                  model: 'claude-haiku-4-5-20251001',
+                  model: MODEL_CHEAP,
                   max_tokens: 1500,
                   messages: [{ role: 'user', content: `You are a seasoned deliverance minister writing intake notes. A person submitted an anonymous assessment. Generate three things.
 

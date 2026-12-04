@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin2 } from './_shared/access'
+import { MODEL_STANDARD } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -547,7 +548,7 @@ export default async function handler(req: Request) {
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-5',
+          model: MODEL_STANDARD,
           max_tokens: 800,
           system: systemPrompt,
           messages: [{ role: 'user', content: userPrompt }],
@@ -576,7 +577,7 @@ export default async function handler(req: Request) {
         fetch(`${baseUrl}/api/ai-usage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ call_type: 'enhance', spirit_name: name, input_tokens: inputTokens, output_tokens: outputTokens, model: 'claude-sonnet-4-5' }),
+          body: JSON.stringify({ call_type: 'enhance', spirit_name: name, input_tokens: inputTokens, output_tokens: outputTokens, model: MODEL_STANDARD }),
         }).catch(() => {})
       } catch {}
     } catch (e: any) {

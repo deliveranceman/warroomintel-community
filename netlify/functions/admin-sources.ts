@@ -1,5 +1,6 @@
 import { requireAdmin2, CORS } from './_shared/access'
 import { createClient } from '@supabase/supabase-js'
+import { MODEL_CHEAP } from '../lib/models'
 
 const { url: sbUrl, serviceRoleKey: sbKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -21,7 +22,7 @@ async function generateBrief(name: string, type: string, knownWorks: string[]): 
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: MODEL_CHEAP,
         max_tokens: 600,
         system: 'You are a ministry intelligence researcher for War Room Intel, a deliverance ministry platform. Return ONLY valid JSON. Never suggest sources that promote false doctrine, New Age practices, or heretical theology as if they are safe.',
         messages: [{
@@ -107,7 +108,7 @@ export default async function handler(req: Request) {
         ministry_alignment: ai.ministry_alignment,
         cultural_tags: ai.cultural_tags,
         warnings: ai.warnings || null,
-        ai_model_used: 'claude-haiku-4-5-20251001',
+        ai_model_used: MODEL_CHEAP,
       }).eq('id', row.id)
     }).catch(() => {})
 

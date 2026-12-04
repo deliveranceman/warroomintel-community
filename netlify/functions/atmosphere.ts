@@ -1,4 +1,5 @@
 import { requireAuth } from './_shared/access'
+import { MODEL_STANDARD } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -248,7 +249,7 @@ async function solAlert(body: any): Promise<Response> {
     : `Community atmosphere today: ${JSON.stringify({ tally, top: Object.entries(statusCounts).sort(([,a],[,b])=>b-a).slice(0,5) })}\n\nYou are SOL, spiritual intelligence officer for War Room Intel. Write a short prophetic alert (2-3 sentences, max 100 words) based on the community atmosphere readings. Speak to the dominant spiritual pattern you see. Return only the alert text.`
 
   const msg = await anthropic.messages.create({
-    model: 'claude-sonnet-4-5',
+    model: MODEL_STANDARD,
     max_tokens: 200,
     messages: [{ role: 'user', content: prompt }],
   })
@@ -289,7 +290,7 @@ async function getDailyVibe(): Promise<Response> {
     const Anthropic = (await import('@anthropic-ai/sdk')).default
     const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
     const msg = await anthropic.messages.create({
-      model: 'claude-sonnet-4-5',
+      model: MODEL_STANDARD,
       max_tokens: 60,
       system: "You are SOL, War Room Intel's intelligence officer. Generate ONE sentence (max 15 words) describing the spiritual atmosphere of a community of deliverance ministers based on their check-in data. Be direct and ministerially useful. No fluff. No quotes.",
       messages: [{ role: 'user', content: `Green: ${tally.green}, Amber: ${tally.amber}, Purple: ${tally.purple}, Total: ${total}` }],
@@ -346,7 +347,7 @@ async function getMissions(): Promise<Response> {
   let missions: any[] = []
   try {
     const msg = await anthropic.messages.create({
-      model: 'claude-sonnet-4-5',
+      model: MODEL_STANDARD,
       max_tokens: 300,
       system: 'You are SOL, War Room Intel\'s AI officer. Generate exactly 3 short kingdom assignments for deliverance ministers based on today\'s community data. Each mission must be one sentence, actionable, specific, and ministry-focused. Return as JSON array: [{"id":"m1","text":"...","type":"intercession"},{"id":"m2","text":"...","type":"encouragement"},{"id":"m3","text":"...","type":"prayer"}] where type is one of: intercession, encouragement, posting, prayer, outreach. Return ONLY the JSON array, no other text.',
       messages: [{ role: 'user', content: `Today\'s data: ${JSON.stringify(context)}` }],
