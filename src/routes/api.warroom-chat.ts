@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { requireAuth } from '../../netlify/functions/_shared/access'
 import { checkAndIncrementUsage, getUpgradeMessage } from '../../netlify/lib/ai-rate-limit'
 import { MODEL_CHEAP } from '../../netlify/lib/models'
+import { thinkingParams } from '../../netlify/lib/models'
 
 const SYSTEM_PROMPT = `You are a knowledgeable assistant for The War Room Community, a members-only platform for deliverance ministers run by Staffordtown Deliverance Ministry.
 
@@ -43,7 +44,7 @@ export const Route = createFileRoute('/api/warroom-chat')({
           const anthropic = new Anthropic()
 
           const stream = await anthropic.messages.create({
-            model: MODEL_CHEAP,
+            model: MODEL_CHEAP, ...thinkingParams(MODEL_CHEAP),
             max_tokens: 1024,
             system: SYSTEM_PROMPT,
             messages: messages.map((m: { role: string; content: string }) => ({

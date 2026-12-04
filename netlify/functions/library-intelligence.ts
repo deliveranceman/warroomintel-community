@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin2 } from './_shared/access'
-import { MODEL_CHEAP, MODEL_STANDARD } from '../lib/models'
+import { MODEL_CHEAP, MODEL_STANDARD, replyText, thinkingParams } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 const { token: airtableToken } = JSON.parse(process.env.AIRTABLE || '{}')
@@ -73,12 +73,12 @@ async function claudeCall(system: string, user: string, opts?: { model?: string;
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method:  'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01' },
-    body:    JSON.stringify({ model: opts?.model ?? MODEL_STANDARD, max_tokens: 1500, system, messages: [{ role: 'user', content: user }] }),
+    body:    JSON.stringify({ model: opts?.model ?? MODEL_STANDARD, ...thinkingParams(opts?.model ?? MODEL_STANDARD), max_tokens: 1500, system, messages: [{ role: 'user', content: user }] }),
     signal:  opts?.signal,
   })
   if (!res.ok) throw new Error(`Claude API error: ${res.status}`)
   const data = await res.json()
-  return data.content?.[0]?.text || ''
+  return replyText(data)
 }
 
 // ─── HANDLER ──────────────────────────────────────────────────────────────────

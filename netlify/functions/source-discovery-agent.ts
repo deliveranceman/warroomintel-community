@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { sendWebPushToUser } from './_shared/sendWebPush'
-import { MODEL_RESEARCH } from '../lib/models'
+import { MODEL_RESEARCH, replyText, thinkingParams } from '../lib/models'
 
 const { url: sbUrl, serviceRoleKey: sbKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -38,7 +38,7 @@ export default async function handler() {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: MODEL_RESEARCH,
+        model: MODEL_RESEARCH, ...thinkingParams(MODEL_RESEARCH),
         max_tokens: 3000,
         system: `You are a ministry intelligence researcher for War Room Intel, a deliverance ministry platform. Return ONLY valid JSON.
 Never suggest sources that promote false doctrine, New Age practices, or heretical theology as if they are safe.`,
@@ -76,7 +76,7 @@ Return as JSON array of 5 objects. No markdown.`,
 
     if (!res.ok) throw new Error(`Claude error ${res.status}`)
     const data = await res.json()
-    const raw = (data.content?.[0]?.text || '').trim()
+    const raw = replyText(data).trim()
 
     // Parse JSON — try direct, then extract array
     try {

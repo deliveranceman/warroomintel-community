@@ -1,5 +1,5 @@
 import { requireAdmin2 } from './_shared/access'
-import { MODEL_CHEAP } from '../lib/models'
+import { MODEL_CHEAP, replyText, thinkingParams } from '../lib/models'
 
 const { token: airtableToken } = JSON.parse(process.env.AIRTABLE || '{}')
 const AIRTABLE_TOKEN = airtableToken!
@@ -170,7 +170,7 @@ Return ONLY JSON (no markdown, start with {):
         method:  'POST',
         headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_KEY, 'anthropic-version': '2023-06-01' },
         body: JSON.stringify({
-          model:      MODEL_CHEAP,
+          model:      MODEL_CHEAP, ...thinkingParams(MODEL_CHEAP),
           max_tokens: 600,
           messages:   [{ role: 'user', content: prompt }],
         }),
@@ -178,12 +178,12 @@ Return ONLY JSON (no markdown, start with {):
       })
 
       const aiData = await aiRes.json()
-      const rawText = (aiData.content?.[0]?.text || '')
+      const rawText = replyText(aiData)
         .replace(/^```json\s*/im, '').replace(/^```\s*/im, '').replace(/```\s*$/im, '').trim()
       const m = rawText.match(/\{[\s\S]*\}/)
 
       let parsed: any = {}
-      try { parsed = JSON.parse(m ? m[0] : rawText) } catch {
+      try { parsed = JSON.parse(m?.[0] ?? rawText) } catch {
         console.error('[AI-BACKFILL] JSON parse failed for:', name)
         failed.push(name)
         continue

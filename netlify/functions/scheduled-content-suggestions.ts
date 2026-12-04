@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
 import { cleanAIOutput } from '../lib/clean-ai-output'
-import { MODEL_CHEAP } from '../lib/models'
+import { MODEL_CHEAP, replyText, thinkingParams } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -71,7 +71,7 @@ Return ONLY valid JSON. No markdown, no explanation.`
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: MODEL_CHEAP,
+      model: MODEL_CHEAP, ...thinkingParams(MODEL_CHEAP),
       max_tokens: 800,
       system: ministryContext,
       messages: [{ role: 'user', content: prompt }],
@@ -82,7 +82,7 @@ Return ONLY valid JSON. No markdown, no explanation.`
   if (!res.ok) throw new Error(`Claude API error: ${res.status}`)
 
   const data = await res.json()
-  const text = (data.content?.[0]?.text || '').trim()
+  const text = replyText(data).trim()
 
   const jsonMatch = text.match(/\[[\s\S]*\]/)
   if (!jsonMatch) throw new Error('No JSON array in response')

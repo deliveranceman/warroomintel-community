@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { requireAdmin2 } from './_shared/access'
 import { slugifyTitle } from './_shared/slugify'
 import { findDuplicateResource } from './_shared/resourceDedup'
-import { MODEL_CHEAP } from '../lib/models'
+import { MODEL_CHEAP, replyText, thinkingParams } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey, bucket: supabaseBucket } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -100,7 +100,7 @@ Respond with valid JSON only.`
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model: MODEL_CHEAP,
+          model: MODEL_CHEAP, ...thinkingParams(MODEL_CHEAP),
           max_tokens: 500,
           messages: [{ role: 'user', content: prompt }],
         }),
@@ -108,7 +108,7 @@ Respond with valid JSON only.`
 
       if (aiRes.ok) {
         const aiData = await aiRes.json()
-        const text = aiData.content?.[0]?.text || ''
+        const text = replyText(aiData)
         const clean = text.replace(/```json|```/g, '').trim()
         const parsed = JSON.parse(clean)
         return new Response(JSON.stringify(parsed), {

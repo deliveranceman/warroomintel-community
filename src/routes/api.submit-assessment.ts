@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { createClient } from '@supabase/supabase-js'
 import { requireAuth } from '../../netlify/functions/_shared/access'
 import { MODEL_CHEAP } from '../../netlify/lib/models'
+import { replyText, thinkingParams } from '../../netlify/lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -424,7 +425,7 @@ export const Route = createFileRoute('/api/submit-assessment')({
                   'anthropic-version': '2023-06-01',
                 },
                 body: JSON.stringify({
-                  model: MODEL_CHEAP,
+                  model: MODEL_CHEAP, ...thinkingParams(MODEL_CHEAP),
                   max_tokens: 1500,
                   messages: [{ role: 'user', content: `You are a seasoned deliverance minister writing intake notes. A person submitted an anonymous assessment. Generate three things.
 
@@ -447,7 +448,7 @@ A draft letter the minister can edit before sending. Pastoral tone — like a le
 
               if (aiRes.ok) {
                 const aiData = await aiRes.json()
-                const fullText = aiData.content?.[0]?.text || ''
+                const fullText = replyText(aiData)
 
                 const titleMatch = fullText.match(/===TITLE===\s*([\s\S]*?)(?===SUMMARY===|$)/)
                 const summaryMatch = fullText.match(/===SUMMARY===\s*([\s\S]*?)(?===DRAFT RESPONSE===|$)/)

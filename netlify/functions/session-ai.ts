@@ -2,7 +2,7 @@ import { requireTier } from './_shared/access'
 import { getMinistryContext } from '../lib/getMinistryContext'
 import { checkAndIncrementUsage, getUpgradeMessage } from '../lib/ai-rate-limit'
 import { cleanAIOutput } from '../lib/clean-ai-output'
-import { MODEL_CHEAP, MODEL_STANDARD } from '../lib/models'
+import { MODEL_CHEAP, MODEL_STANDARD, replyText, thinkingParams } from '../lib/models'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -23,12 +23,12 @@ async function claudeCall(model: string, system: string, userMsg: string, maxTok
       'x-api-key': ANTHROPIC_KEY(),
       'anthropic-version': '2023-06-01',
     },
-    body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: 'user', content: userMsg }] }),
+    body: JSON.stringify({ model, ...thinkingParams(model), max_tokens: maxTokens, system, messages: [{ role: 'user', content: userMsg }] }),
     signal: AbortSignal.timeout(30000),
   })
   if (!res.ok) throw new Error(`Claude error ${res.status}`)
   const data = await res.json()
-  return data.content?.[0]?.text || ''
+  return replyText(data)
 }
 
 // ── SEQUENCE ORDERING ──────────────────────────────────────────────────────────
@@ -209,7 +209,7 @@ Suggest the most tactically sound next action for the minister. Respond in 2-3 s
             'anthropic-version': '2023-06-01',
           },
           body: JSON.stringify({
-            model: MODEL_STANDARD,
+            model: MODEL_STANDARD, ...thinkingParams(MODEL_STANDARD),
             max_tokens: 800,
             system,
             messages: [{
@@ -224,7 +224,7 @@ Suggest the most tactically sound next action for the minister. Respond in 2-3 s
         })
         if (!res.ok) throw new Error(`Claude vision error ${res.status}`)
         const result = await res.json()
-        const transcript = result.content?.[0]?.text || ''
+        const transcript = replyText(result)
         return new Response(JSON.stringify({ transcript, structured: { raw: transcript } }), { status: 200, headers: CORS })
       } catch (e: any) {
         return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS })

@@ -1,5 +1,5 @@
 import { costUsd, logAiUsage } from '../../lib/ai-cost'
-import { MODEL_CHEAP, MODEL_STANDARD, MODEL_HEAVY } from '../../lib/models'
+import { MODEL_CHEAP, MODEL_HEAVY, MODEL_STANDARD, replyText, thinkingParams } from '../../lib/models'
 
 export type SolTier = 'cheap' | 'standard' | 'heavy'
 
@@ -42,6 +42,7 @@ export async function solCall(opts: SolCallOpts): Promise<SolResult> {
 
   const bodyStr = JSON.stringify({
     model,
+    ...thinkingParams(model),
     max_tokens: maxTokens,
     ...(opts.system ? { system: opts.system } : {}),
     messages: opts.messages,
@@ -69,7 +70,13 @@ export async function solCall(opts: SolCallOpts): Promise<SolResult> {
 
     if (res.ok) {
       const data         = await res.json()
-      const text         = (data.content?.[0]?.text as string) || ''
+      const text         = replyText(data)
+      // Sonnet 5.x can stop with stop_reason 'refusal' and no text. Surface it as a
+      // refusal (SOL endpoint discipline: refusals never reach the UI as content).
+      if (data.stop_reason === 'refusal') {
+        const cat = data.stop_details?.category || data.stop_details?.type || 'unspecified'
+        throw new Error(`refusal_detected: model declined (${cat})`)
+      }
       const inputTokens  = (data.usage?.input_tokens  as number) || 0
       const outputTokens = (data.usage?.output_tokens as number) || 0
       const cost         = costUsd(model, inputTokens, outputTokens)

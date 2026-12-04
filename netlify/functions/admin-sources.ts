@@ -1,6 +1,6 @@
 import { requireAdmin2, CORS } from './_shared/access'
 import { createClient } from '@supabase/supabase-js'
-import { MODEL_CHEAP } from '../lib/models'
+import { MODEL_CHEAP, replyText, thinkingParams } from '../lib/models'
 
 const { url: sbUrl, serviceRoleKey: sbKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -22,7 +22,7 @@ async function generateBrief(name: string, type: string, knownWorks: string[]): 
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: MODEL_CHEAP,
+        model: MODEL_CHEAP, ...thinkingParams(MODEL_CHEAP),
         max_tokens: 600,
         system: 'You are a ministry intelligence researcher for War Room Intel, a deliverance ministry platform. Return ONLY valid JSON. Never suggest sources that promote false doctrine, New Age practices, or heretical theology as if they are safe.',
         messages: [{
@@ -47,7 +47,7 @@ Return this exact JSON (no markdown):
     })
     if (!res.ok) return null
     const data = await res.json()
-    const raw = (data.content?.[0]?.text || '').trim()
+    const raw = replyText(data).trim()
     const match = raw.match(/\{[\s\S]*\}/)
     if (!match) return null
     return JSON.parse(match[0])

@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { requireTier, requireAdmin2 } from './_shared/access'
 import { checkAndIncrementUsage, getUpgradeMessage } from '../lib/ai-rate-limit'
 import { cleanAIOutput } from '../lib/clean-ai-output'
-import { MODEL_STANDARD } from '../lib/models'
+import { MODEL_STANDARD, replyText, thinkingParams } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -50,7 +50,7 @@ Keep it tight and practical. Plain prose with short labeled points — no JSON, 
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: MODEL_STANDARD,
+      model: MODEL_STANDARD, ...thinkingParams(MODEL_STANDARD),
       max_tokens: 600,
       system,
       messages: [{ role: 'user', content: user }],
@@ -60,7 +60,7 @@ Keep it tight and practical. Plain prose with short labeled points — no JSON, 
 
   if (!res.ok) throw new Error(`Claude error ${res.status}`)
   const data = await res.json()
-  return cleanAIOutput((data.content?.[0]?.text || '').trim())
+  return cleanAIOutput(replyText(data).trim())
 }
 
 export default async function handler(req: Request) {

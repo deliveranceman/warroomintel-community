@@ -168,6 +168,9 @@ export async function runDreamInterpretation(client: any, job: any): Promise<voi
     await client.from('ai_jobs').update({ progress: 85 }).eq('id', jobId)
 
     const rawText = cleanAIOutput(aiResult.text.trim())
+    if (!rawText) {
+      throw new Error(`SOL returned no text (output tokens: ${aiResult.outputTokens}). Nothing to interpret.`)
+    }
     const report  = parseReport(rawText)
 
     // ── Stage: finalizing ─────────────────────────────────────

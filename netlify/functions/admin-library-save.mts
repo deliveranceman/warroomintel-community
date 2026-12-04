@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { MODEL_CHEAP } from '../lib/models'
+import { MODEL_CHEAP, replyText, thinkingParams } from '../lib/models'
 import { requireAdmin2, CORS as HEADERS } from './_shared/access'
 import { findDuplicateResource } from './_shared/resourceDedup'
 import { extractTextFromFile } from './_shared/fileText'
@@ -221,7 +221,7 @@ topic must be from: Soul Ties, Generational Curses, Forgiveness, Ungodly Vows, F
                 'anthropic-version': '2023-06-01',
               },
               body: JSON.stringify({
-                model: MODEL_CHEAP,
+                model: MODEL_CHEAP, ...thinkingParams(MODEL_CHEAP),
                 max_tokens: 1000,
                 system: 'You are a deliverance ministry document analyst. Return ONLY valid JSON. No markdown, no code fences, no explanation. Start with { and end with }.',
                 messages: [{ role: 'user', content: aiPrompt }],
@@ -230,7 +230,7 @@ topic must be from: Soul Ties, Generational Curses, Forgiveness, Ungodly Vows, F
             })
             if (aiRes.ok) {
               const aiData = await aiRes.json()
-              const rawText = (aiData.content?.[0]?.text || '').trim()
+              const rawText = replyText(aiData).trim()
               console.log('[LIBRARY-UPLOAD] Claude raw response:', rawText.slice(0, 500))
 
               let cleaned = rawText
