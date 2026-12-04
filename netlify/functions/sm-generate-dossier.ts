@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireTier } from './_shared/access'
 import { checkAndIncrementUsage, getUpgradeMessage } from '../lib/ai-rate-limit'
-import { MODEL_STANDARD } from '../lib/models'
+import { MODEL_STANDARD, replyText, thinkingParams } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -163,7 +163,7 @@ Write in classified intelligence report style. Be specific, tactical, and spirit
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: MODEL_STANDARD,
+        model: MODEL_STANDARD, ...thinkingParams(MODEL_STANDARD),
         max_tokens: 4000,
         system: systemPrompt,
         messages: [{ role: 'user', content: assessmentContext }],
@@ -177,7 +177,7 @@ Write in classified intelligence report style. Be specific, tactical, and spirit
     }
 
     const data = await apiRes.json()
-    const rawText = data.content?.[0]?.text || ''
+    const rawText = replyText(data)
 
     // Extract JSON from response
     const jsonMatch = rawText.match(/\{[\s\S]*\}/)

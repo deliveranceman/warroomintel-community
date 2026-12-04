@@ -1,5 +1,5 @@
 import { requireAdmin2 } from './_shared/access'
-import { MODEL_STANDARD } from '../lib/models'
+import { MODEL_STANDARD, replyText, thinkingParams } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -106,7 +106,7 @@ async function callClaude(params: {
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: MODEL_STANDARD,
+      model: MODEL_STANDARD, ...thinkingParams(MODEL_STANDARD),
       max_tokens: 2000,
       system: SYSTEM_PROMPT,
       messages: [{ role: 'user', content: userContent }],
@@ -116,7 +116,7 @@ async function callClaude(params: {
 
   if (!res.ok) throw new Error(`Anthropic API error ${res.status}: ${await res.text()}`)
   const data = await res.json()
-  const answer = data.content?.[0]?.text || ''
+  const answer = replyText(data)
   const tokensUsed = (data.usage?.input_tokens || 0) + (data.usage?.output_tokens || 0)
   return { answer, tokensUsed }
 }

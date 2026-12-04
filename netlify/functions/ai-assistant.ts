@@ -4,7 +4,7 @@ import { pickSolModel } from '../lib/sol-model'
 import { cleanAIOutput } from '../lib/clean-ai-output'
 import { assembleWRIContext } from './_shared/assembleWRIContext'
 import { requireAuth } from './_shared/access'
-import { MODEL_CHEAP } from '../lib/models'
+import { MODEL_CHEAP, replyText, thinkingParams } from '../lib/models'
 
 const { token: airtableToken } = JSON.parse(process.env.AIRTABLE || '{}')
 const { url: _sbUrl, serviceRoleKey: _sbKey } = JSON.parse(process.env.SUPABASE || '{}')
@@ -189,7 +189,7 @@ You are direct, authoritative, and speak as a seasoned deliverance minister with
         'anthropic-beta': 'prompt-caching-2024-07-31',
       },
       body: JSON.stringify({
-        model: MODEL_CHEAP,
+        model: MODEL_CHEAP, ...thinkingParams(MODEL_CHEAP),
         max_tokens: 800,
         system: [{ type: 'text', text: solSystemWithContext, cache_control: { type: 'ephemeral' } }],
         messages: solMessages,
@@ -198,7 +198,7 @@ You are direct, authoritative, and speak as a seasoned deliverance minister with
     })
     if (!solRes.ok) return new Response(JSON.stringify({ error: `AI error ${solRes.status}` }), { status: 502, headers: CORS })
     const solData = await solRes.json()
-    const solResponse = cleanAIOutput(solData.content?.[0]?.text || '')
+    const solResponse = cleanAIOutput(replyText(solData))
     if (_sbUrl && _sbKey) {
       fetch(`${_sbUrl}/rest/v1/ai_search_history`, {
         method: 'POST',
@@ -287,6 +287,7 @@ You are direct, authoritative, and speak as a seasoned deliverance minister with
     },
     body: JSON.stringify({
       model: pickSolModel(tier),
+      ...thinkingParams(pickSolModel(tier)),
       max_tokens: 2000,
       system: [{ type: 'text', text: effectiveSystem, cache_control: { type: 'ephemeral' } }],
       messages,
@@ -299,7 +300,7 @@ You are direct, authoritative, and speak as a seasoned deliverance minister with
   }
 
   const data = await res.json()
-  const response = cleanAIOutput(data.content?.[0]?.text || '')
+  const response = cleanAIOutput(replyText(data))
 
   if (_sbUrl && _sbKey) {
     const tool = (featureParam === 'ai_assistant' ? 'ai-assistant' : 'ask-dake')

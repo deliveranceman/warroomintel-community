@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin2 } from './_shared/access'
-import { MODEL_STANDARD } from '../lib/models'
+import { MODEL_STANDARD, replyText, thinkingParams } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -548,7 +548,7 @@ export default async function handler(req: Request) {
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model: MODEL_STANDARD,
+          model: MODEL_STANDARD, ...thinkingParams(MODEL_STANDARD),
           max_tokens: 800,
           system: systemPrompt,
           messages: [{ role: 'user', content: userPrompt }],
@@ -563,7 +563,7 @@ export default async function handler(req: Request) {
       }
 
       const data = await anthropicRes.json()
-      rawText = data.content?.[0]?.text || ''
+      rawText = replyText(data)
       console.log('[enhance] rawText length:', rawText.length)
       console.log('[enhance] rawText preview:', rawText.slice(0, 100))
       console.log('[enhance] starts with:', rawText.trimStart().slice(0, 10))

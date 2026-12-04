@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { checkAndIncrementUsage, getUpgradeMessage } from '../lib/ai-rate-limit'
 import { cleanAIOutput } from '../lib/clean-ai-output'
 import { requireAuth } from './_shared/access'
-import { MODEL_CHEAP } from '../lib/models'
+import { MODEL_CHEAP, replyText, thinkingParams } from '../lib/models'
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 const { url: _sbUrl, serviceRoleKey: _sbKey } = JSON.parse(process.env.SUPABASE || '{}')
@@ -107,7 +107,7 @@ export default async function handler(req: Request) {
 
     const message = await Promise.race([
       client.messages.create({
-        model: MODEL_CHEAP,
+        model: MODEL_CHEAP, ...thinkingParams(MODEL_CHEAP),
         max_tokens: 1500,
         system: systemPrompt,
         messages: [{ role: 'user', content: userMessage }],
@@ -115,7 +115,7 @@ export default async function handler(req: Request) {
       timeoutPromise,
     ]) as { content: Array<{ type: string; text?: string }> }
 
-    const text  = cleanAIOutput(message.content[0].type === 'text' ? (message.content[0].text ?? '') : '')
+    const text  = cleanAIOutput(replyText(message))
     const clean = text.replace(/```json|```/g, '').trim()
     const parsed = JSON.parse(clean)
 

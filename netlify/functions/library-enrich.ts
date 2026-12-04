@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireAuth } from './_shared/access'
-import { MODEL_CHEAP } from '../lib/models'
+import { MODEL_CHEAP, replyText, thinkingParams } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 const { token: airtableToken } = JSON.parse(process.env.AIRTABLE || '{}')
@@ -260,7 +260,7 @@ Return ONLY this JSON (no markdown, start with {):
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model:      MODEL_CHEAP,
+          model:      MODEL_CHEAP, ...thinkingParams(MODEL_CHEAP),
           max_tokens: 2000,
           messages:   [{ role: 'user', content: batchPrompt }],
         }),
@@ -268,7 +268,7 @@ Return ONLY this JSON (no markdown, start with {):
       })
 
       const aiData = await aiRes.json()
-      const raw    = aiData.content?.[0]?.text || ''
+      const raw    = replyText(aiData)
       const cleaned = raw
         .replace(/^```json\s*/im, '')
         .replace(/^```\s*/im, '')

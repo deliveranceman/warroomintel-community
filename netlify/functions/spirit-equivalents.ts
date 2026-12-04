@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@supabase/supabase-js'
 import { requireAuth } from './_shared/access'
-import { MODEL_STANDARD } from '../lib/models'
+import { MODEL_STANDARD, replyText, thinkingParams } from '../lib/models'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -49,12 +49,12 @@ If no equivalents exist with confidence 6+, return an empty equivalents array.`
 
   try {
     const response = await client.messages.create({
-      model: MODEL_STANDARD,
+      model: MODEL_STANDARD, ...thinkingParams(MODEL_STANDARD),
       max_tokens: 1000,
       messages: [{ role: 'user', content: prompt }],
     })
 
-    const raw = response.content[0].type === 'text' ? response.content[0].text : ''
+    const raw = replyText(response)
     const clean = raw.replace(/```json|```/g, '').trim()
     const match = clean.match(/\{[\s\S]*\}/)
     const parsed = JSON.parse(match ? match[0] : clean)

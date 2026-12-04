@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireTier } from './_shared/access'
-import { MODEL_CHEAP } from '../lib/models'
+import { MODEL_CHEAP, replyText, thinkingParams } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -188,7 +188,7 @@ export default async function handler(req: Request) {
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model:      MODEL_CHEAP,
+          model:      MODEL_CHEAP, ...thinkingParams(MODEL_CHEAP),
           max_tokens: 1000,
           system:     'You are a deliverance ministry document analyst. Return ONLY valid JSON. No markdown, no code fences.',
           messages:   [{ role: 'user', content: AI_PROMPT(extractedText.slice(0, 8000)) }],
@@ -203,7 +203,7 @@ export default async function handler(req: Request) {
       }
 
       const aiData = await aiRes.json()
-      const raw    = (aiData.content?.[0]?.text || '').trim()
+      const raw    = replyText(aiData).trim()
         .replace(/^```[\w]*\n?/i, '').replace(/\n?```$/i, '').trim()
       console.log('[REANALYZE] Claude raw (first 300):', raw.slice(0, 300))
 

@@ -1,6 +1,6 @@
 import { requireTier } from './_shared/access'
 import { extractTextFromFile } from './_shared/fileText'
-import { MODEL_STANDARD } from '../lib/models'
+import { MODEL_STANDARD, replyText, thinkingParams } from '../lib/models'
 
 const headers = {
   'Access-Control-Allow-Origin': '*',
@@ -36,7 +36,7 @@ export default async function handler(req: Request) {
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model: MODEL_STANDARD,
+          model: MODEL_STANDARD, ...thinkingParams(MODEL_STANDARD),
           max_tokens: 4000,
           messages: [{
             role: 'user',
@@ -48,7 +48,7 @@ export default async function handler(req: Request) {
         }),
       })
       const claudeData = await claudeRes.json()
-      extractedText = claudeData.content?.[0]?.text || ''
+      extractedText = replyText(claudeData)
     } else {
       // PDF → pdfjs-dist  |  DOCX/DOC → mammoth  |  TXT → TextDecoder
       const buffer = Buffer.from(fileData as string, 'base64')

@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { requireAdmin2 } from '../../netlify/functions/_shared/access'
 import { MODEL_CHEAP } from '../../netlify/lib/models'
+import { replyText, thinkingParams } from '../../netlify/lib/models'
 
 const { token: airtableToken } = JSON.parse(process.env.AIRTABLE || '{}')
 
@@ -51,7 +52,7 @@ Write the summary now:`
               'anthropic-version': '2023-06-01',
             },
             body: JSON.stringify({
-              model: MODEL_CHEAP,
+              model: MODEL_CHEAP, ...thinkingParams(MODEL_CHEAP),
               max_tokens: 600,
               messages: [{ role: 'user', content: prompt }],
             }),
@@ -63,7 +64,7 @@ Write the summary now:`
           }
 
           const aiData = await aiRes.json()
-          const summary = aiData.content?.[0]?.text || ''
+          const summary = replyText(aiData)
 
           // Save summary back to Airtable record
           const updateRes = await fetch(`https://api.airtable.com/v0/${BASE_ID}/${ASSESSMENTS_TABLE}/${recordId}`, {

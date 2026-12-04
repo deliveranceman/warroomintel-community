@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin2, CORS } from './_shared/access'
-import { MODEL_STANDARD } from '../lib/models'
+import { MODEL_STANDARD, replyText, thinkingParams } from '../lib/models'
 
 const { url: sbUrl, serviceRoleKey: sbKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -80,7 +80,7 @@ Return this exact JSON (no markdown, no extra text):
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: MODEL_STANDARD,
+        model: MODEL_STANDARD, ...thinkingParams(MODEL_STANDARD),
         max_tokens: 1200,
         system: systemPrompt,
         messages: [{ role: 'user', content: userPrompt }],
@@ -90,7 +90,7 @@ Return this exact JSON (no markdown, no extra text):
 
     if (!aiRes.ok) throw new Error(`Claude error ${aiRes.status}`)
     const aiData  = await aiRes.json()
-    const rawText = (aiData.content?.[0]?.text || '').trim()
+    const rawText = replyText(aiData).trim()
 
     let enriched: any = null
     try { enriched = JSON.parse(rawText) } catch {}
