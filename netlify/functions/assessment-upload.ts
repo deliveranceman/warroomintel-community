@@ -1,5 +1,6 @@
 import { requireTier } from './_shared/access'
 import { extractTextFromFile } from './_shared/fileText'
+import { MODEL_STANDARD } from '../lib/models'
 
 const headers = {
   'Access-Control-Allow-Origin': '*',
@@ -35,7 +36,7 @@ export default async function handler(req: Request) {
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-5',
+          model: MODEL_STANDARD,
           max_tokens: 4000,
           messages: [{
             role: 'user',

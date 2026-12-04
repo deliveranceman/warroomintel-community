@@ -1,4 +1,5 @@
 import { solCall } from './solClient'
+import { MODEL_STANDARD } from '../../lib/models'
 
 export type ContentType = 'daily_brief' | 'field_manual' | 'weekly_intel' | 'fringe_article'
 
@@ -112,7 +113,7 @@ export async function runContentGeneration(client: any, job: any): Promise<void>
       stage:         'complete',
       progress:      100,
       completed_at:  new Date().toISOString(),
-      model_used:    'claude-sonnet-4-5',
+      model_used:    MODEL_STANDARD,
       tokens_used:   result.inputTokens + result.outputTokens,
       cost_estimate: result.costUsd,
       result_json:   {
@@ -120,7 +121,7 @@ export async function runContentGeneration(client: any, job: any): Promise<void>
         title:        title.trim(),
         date:         date || null,
         generated:    parsed,
-        model_used:   'claude-sonnet-4-5',
+        model_used:   MODEL_STANDARD,
         generated_at: new Date().toISOString(),
       },
     }).eq('id', jobId)

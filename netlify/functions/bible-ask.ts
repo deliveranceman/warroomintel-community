@@ -3,6 +3,7 @@ import { getMinistryContext } from '../lib/getMinistryContext'
 import { checkAndIncrementUsage, getUpgradeMessage } from '../lib/ai-rate-limit'
 import { cleanAIOutput } from '../lib/clean-ai-output'
 import { requireTier } from './_shared/access'
+import { MODEL_STANDARD } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -81,7 +82,7 @@ Keep responses focused — typically 2-4 paragraphs.${libraryContext ? `\n\nRele
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-5',
+      model: MODEL_STANDARD,
       max_tokens: 1500,
       system: effectiveSystem,
       messages,
@@ -114,7 +115,7 @@ export default async function handler(req: Request) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01' },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-5',
+          model: MODEL_STANDARD,
           max_tokens: 400,
           system: `You are SOL, a theological scholar writing brief commentary drawing from SOL's Spiritual Warfare & Reference Bible. Focus on spiritual warfare applications, prophetic significance, and deliverance ministry insights. Write 2-3 short paragraphs. No headers, plain prose only.`,
           messages: [{ role: 'user', content: `Write a brief commentary on ${reference} in the style of SOL's Spiritual Warfare & Reference Bible, focusing on spiritual warfare and deliverance applications.` }],

@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireTier } from './_shared/access'
 import { checkAndIncrementUsage, getUpgradeMessage } from '../lib/ai-rate-limit'
+import { MODEL_STANDARD } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -162,7 +163,7 @@ Write in classified intelligence report style. Be specific, tactical, and spirit
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5',
+        model: MODEL_STANDARD,
         max_tokens: 4000,
         system: systemPrompt,
         messages: [{ role: 'user', content: assessmentContext }],

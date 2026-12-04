@@ -1,3 +1,4 @@
+import { MODEL_STANDARD } from '../../../lib/models'
 // Conditions SOL Extraction — source-faithful spiritual-roots-of-disease
 // intelligence extraction from Henry Wright / Dr. MK Strydom-style ministry
 // texts into the existing conditions table.
@@ -261,7 +262,7 @@ export const CONDITIONS_DISCIPLINE_SYSTEM = [
 
 // Worker MUST use Sonnet (Haiku refuses on charged content) + run the existing
 // refusal detector. Model refusals must never reach staging.
-export const CONDITIONS_EXTRACTION_MODEL = 'claude-sonnet-4-5' as const
+export const CONDITIONS_EXTRACTION_MODEL = MODEL_STANDARD
 
 // ── User-message helper ──────────────────────────────────────────────────────
 

@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin2 } from './_shared/access'
+import { MODEL_CHEAP } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey, bucket: supabaseBucket } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -63,7 +64,7 @@ Return only valid JSON.`
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: 'claude-haiku-4-5',
+      model: MODEL_CHEAP,
       max_tokens: 600,
       messages: [{ role: 'user', content: prompt }],
     }),

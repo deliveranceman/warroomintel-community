@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireAuth } from './_shared/access'
+import { MODEL_CHEAP } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 const { token: airtableToken } = JSON.parse(process.env.AIRTABLE || '{}')
@@ -259,7 +260,7 @@ Return ONLY this JSON (no markdown, start with {):
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model:      'claude-haiku-4-5-20251001',
+          model:      MODEL_CHEAP,
           max_tokens: 2000,
           messages:   [{ role: 'user', content: batchPrompt }],
         }),

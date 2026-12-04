@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireTier } from './_shared/access'
 import { checkAndIncrementUsage, getUpgradeMessage } from '../lib/ai-rate-limit'
+import { MODEL_STANDARD } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -114,7 +115,7 @@ export default async function handler(req: Request) {
           'anthropic-beta': 'web-search-2025-03-05',
         },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-5',
+          model: MODEL_STANDARD,
           max_tokens: 2000,
           system: systemPrompt,
           tools,

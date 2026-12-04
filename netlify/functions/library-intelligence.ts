@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin2 } from './_shared/access'
+import { MODEL_CHEAP, MODEL_STANDARD } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 const { token: airtableToken } = JSON.parse(process.env.AIRTABLE || '{}')
@@ -72,7 +73,7 @@ async function claudeCall(system: string, user: string, opts?: { model?: string;
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method:  'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01' },
-    body:    JSON.stringify({ model: opts?.model ?? 'claude-sonnet-4-5', max_tokens: 1500, system, messages: [{ role: 'user', content: user }] }),
+    body:    JSON.stringify({ model: opts?.model ?? MODEL_STANDARD, max_tokens: 1500, system, messages: [{ role: 'user', content: user }] }),
     signal:  opts?.signal,
   })
   if (!res.ok) throw new Error(`Claude API error: ${res.status}`)
@@ -206,7 +207,7 @@ export default async function handler(req: Request) {
     const response = await claudeCall(
       system,
       userMsg,
-      isPathB ? { model: 'claude-haiku-4-5', signal: AbortSignal.timeout(18000) } : { signal: AbortSignal.timeout(45000) },
+      isPathB ? { model: MODEL_CHEAP, signal: AbortSignal.timeout(18000) } : { signal: AbortSignal.timeout(45000) },
     )
 
     return new Response(JSON.stringify({ response, bookTitles }), { status: 200, headers })

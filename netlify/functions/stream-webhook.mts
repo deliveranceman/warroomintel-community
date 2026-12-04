@@ -1,6 +1,7 @@
 import crypto from 'crypto'
 import webpush from 'web-push'
 import { createClient } from '@supabase/supabase-js'
+import { MODEL_STANDARD } from '../lib/models'
 import { sendWebPushToUser } from './_shared/sendWebPush.js'
 
 const { apiKey: streamApiKey, apiSecret } = JSON.parse(process.env.STREAM || '{}')
@@ -83,7 +84,7 @@ async function callAnthropic(systemPrompt: string, userMessage: string, maxToken
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-5',
+      model: MODEL_STANDARD,
       max_tokens: maxTokens,
       system: systemPrompt,
       messages: [{ role: 'user', content: userMessage }],

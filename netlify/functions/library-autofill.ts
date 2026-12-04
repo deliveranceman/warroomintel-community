@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin2, CORS } from './_shared/access'
+import { MODEL_CHEAP } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 const { token: airtableToken } = JSON.parse(process.env.AIRTABLE || '{}')
@@ -129,7 +130,7 @@ Return ONLY this JSON (no markdown, start with {):
       const res = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 800, messages: [{ role: 'user', content: prompt }] }),
+        body: JSON.stringify({ model: MODEL_CHEAP, max_tokens: 800, messages: [{ role: 'user', content: prompt }] }),
       })
       const data = await res.json()
       const raw  = data.content[0].text
@@ -205,7 +206,7 @@ ${text.slice(0, 6000)}`
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 200, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model: MODEL_CHEAP, max_tokens: 200, messages: [{ role: 'user', content: prompt }] }),
     })
     const data = await res.json()
     const rawText = data.content?.[0]?.text?.trim() || ''
@@ -348,7 +349,7 @@ Rules:
     const anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 400, messages: [{ role: 'user', content: metaPrompt }] }),
+      body: JSON.stringify({ model: MODEL_CHEAP, max_tokens: 400, messages: [{ role: 'user', content: metaPrompt }] }),
     })
     if (anthropicRes.ok) {
       const data = await anthropicRes.json()

@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { checkAndIncrementUsage, getUpgradeMessage } from '../lib/ai-rate-limit'
 import { cleanAIOutput } from '../lib/clean-ai-output'
 import { requireAuth } from './_shared/access'
+import { MODEL_CHEAP } from '../lib/models'
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 const { url: _sbUrl, serviceRoleKey: _sbKey } = JSON.parse(process.env.SUPABASE || '{}')
@@ -106,7 +107,7 @@ export default async function handler(req: Request) {
 
     const message = await Promise.race([
       client.messages.create({
-        model: 'claude-haiku-4-5-20251001',
+        model: MODEL_CHEAP,
         max_tokens: 1500,
         system: systemPrompt,
         messages: [{ role: 'user', content: userMessage }],

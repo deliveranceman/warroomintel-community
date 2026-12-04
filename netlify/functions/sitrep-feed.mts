@@ -1,5 +1,6 @@
 import crypto from 'crypto'
 import { createClient } from '@supabase/supabase-js'
+import { MODEL_STANDARD } from '../lib/models'
 import { requireAuth } from './_shared/access'
 
 const { apiKey, apiSecret } = JSON.parse(process.env.STREAM || '{}')
@@ -253,7 +254,7 @@ async function solPicks(): Promise<Response> {
 
   try {
     const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-5',
+      model: MODEL_STANDARD,
       max_tokens: 256,
       system: 'You are SOL, the AI intelligence officer for War Room Intel, a spiritual warfare ministry platform. Review these recent field reports and community posts from deliverance ministers. Select the 5 most valuable, spiritually significant, or tactically useful posts. Return ONLY a JSON array of activity ids: ["id1","id2","id3","id4","id5"]. No explanation.',
       messages: [{

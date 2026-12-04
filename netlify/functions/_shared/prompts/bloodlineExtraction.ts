@@ -1,3 +1,4 @@
+import { MODEL_STANDARD } from '../../../lib/models'
 // Bloodline SOL Extraction — source-faithful bloodline intelligence extraction
 // across three reference domains: curses, cultural_dossiers, secret_societies.
 // Mirrors layer2Extraction.ts structure (parallel module, not a dependency).
@@ -194,7 +195,7 @@ export const BLOODLINE_DISCIPLINE_SYSTEM = [
 
 // C3 worker MUST use Sonnet (Haiku refuses on charged content) + run the
 // existing refusal detector. Model refusals must never reach staging.
-export const BLOODLINE_EXTRACTION_MODEL = 'claude-sonnet-4-5'
+export const BLOODLINE_EXTRACTION_MODEL = MODEL_STANDARD
 
 // ── User-message helper ──────────────────────────────────────────────────────
 

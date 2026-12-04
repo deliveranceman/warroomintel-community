@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { requireTier, requireAdmin2 } from './_shared/access'
 import { checkAndIncrementUsage, getUpgradeMessage } from '../lib/ai-rate-limit'
 import { cleanAIOutput } from '../lib/clean-ai-output'
+import { MODEL_STANDARD } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -19,7 +20,7 @@ function json(body: any, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: CORS })
 }
 
-// ── Ask SOL — pastoral analysis of a region (claude-sonnet-4-5, 600 tok, 20s) ──
+// ── Ask SOL — pastoral analysis of a region (MODEL_STANDARD, 600 tok, 20s) ──
 async function askSol(ctx: { name: string; tag: string; overview: string; spirits: string[]; scriptures: string[] }): Promise<string> {
   const system = `You are SOL, a deliverance-ministry intelligence analyst for the War Room.
 You help Commander-tier ministers prepare for sessions by analyzing how spiritual forces
@@ -49,7 +50,7 @@ Keep it tight and practical. Plain prose with short labeled points — no JSON, 
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-5',
+      model: MODEL_STANDARD,
       max_tokens: 600,
       system,
       messages: [{ role: 'user', content: user }],

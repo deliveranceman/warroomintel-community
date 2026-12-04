@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { sendWebPushToUser } from './_shared/sendWebPush'
+import { MODEL_RESEARCH } from '../lib/models'
 
 const { url: sbUrl, serviceRoleKey: sbKey } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -37,7 +38,7 @@ export default async function handler() {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-6',
+        model: MODEL_RESEARCH,
         max_tokens: 3000,
         system: `You are a ministry intelligence researcher for War Room Intel, a deliverance ministry platform. Return ONLY valid JSON.
 Never suggest sources that promote false doctrine, New Age practices, or heretical theology as if they are safe.`,
@@ -118,7 +119,7 @@ Return as JSON array of 5 objects. No markdown.`,
       ministry_alignment: s.ministry_alignment || null,
       cultural_tags:      Array.isArray(s.cultural_tags) ? s.cultural_tags : [],
       warnings:           s.warnings || null,
-      ai_model_used:      'claude-sonnet-4-6',
+      ai_model_used:      MODEL_RESEARCH,
       discovered_at:      new Date().toISOString(),
     })
 

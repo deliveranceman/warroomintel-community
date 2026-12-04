@@ -2,6 +2,7 @@ import { requireTier } from './_shared/access'
 import { getMinistryContext } from '../lib/getMinistryContext'
 import { checkAndIncrementUsage, getUpgradeMessage } from '../lib/ai-rate-limit'
 import { cleanAIOutput } from '../lib/clean-ai-output'
+import { MODEL_CHEAP, MODEL_STANDARD } from '../lib/models'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -131,7 +132,7 @@ export default async function handler(req: Request) {
     const prompt = `Order these spirits for deliverance: ${sorted.map(s => s.name).join(', ')}. Return JSON array: [{name, rank, label, reasoning}] where label is one of: GATEKEEPER, PRINCIPALITY, POWER, STRONGMAN, CLUSTER, TRAUMA, ROOT SPIRIT, COMPANION. Keep original order — just add label and reasoning.`
 
     try {
-      const text = await claudeCall('claude-haiku-4-5-20251001', system, prompt, 600)
+      const text = await claudeCall(MODEL_CHEAP, system, prompt, 600)
       const jsonMatch = text.match(/\[[\s\S]*\]/)
       if (jsonMatch) {
         const sequence = JSON.parse(jsonMatch[0])
@@ -162,7 +163,7 @@ export default async function handler(req: Request) {
     const prompt = `Write an expulsion prayer for the spirit of ${spiritName}. Entry points/legal grounds: ${entryPoints || 'not specified'}. Session context: ${sessionContext || 'standard deliverance session'}. Address the spirit directly with biblical authority. Close with a blessing filling prayer.`
 
     try {
-      const prayer = cleanAIOutput(await claudeCall('claude-haiku-4-5-20251001', system, prompt, 500))
+      const prayer = cleanAIOutput(await claudeCall(MODEL_CHEAP, system, prompt, 500))
       return new Response(JSON.stringify({ prayer }), { status: 200, headers: CORS })
     } catch (e: any) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS })
@@ -180,7 +181,7 @@ Manifestations: ${manifestations.join(', ') || 'none reported'}
 Suggest the most tactically sound next action for the minister. Respond in 2-3 sentences. Include a source citation if relevant (Win Worley / Pigs in the Parlor, Frank Hammond, scripture ref).`
 
     try {
-      const text = await claudeCall('claude-haiku-4-5-20251001', system, prompt, 300)
+      const text = await claudeCall(MODEL_CHEAP, system, prompt, 300)
       const suggestion = cleanAIOutput(text.trim())
       const sourceMatch = suggestion.match(/(Win Worley|Frank Hammond|Pigs in the Parlor|[A-Z][a-z]+ \d+:\d+)/)
       return new Response(JSON.stringify({
@@ -208,7 +209,7 @@ Suggest the most tactically sound next action for the minister. Respond in 2-3 s
             'anthropic-version': '2023-06-01',
           },
           body: JSON.stringify({
-            model: 'claude-sonnet-4-5',
+            model: MODEL_STANDARD,
             max_tokens: 800,
             system,
             messages: [{
@@ -271,7 +272,7 @@ Duration: ${Math.round((session.total_elapsed_seconds || 0) / 60)} minutes
 Write a structured session report with sections: Summary, Team Present, Pre-Session Status, Spirits Addressed, Breakthroughs, Areas Needing Follow-Up, Aftercare Recommendations.`
 
     try {
-      const report = cleanAIOutput(await claudeCall('claude-sonnet-4-5', system, prompt, 1500))
+      const report = cleanAIOutput(await claudeCall(MODEL_STANDARD, system, prompt, 1500))
       return new Response(JSON.stringify({ report }), { status: 200, headers: CORS })
     } catch (e: any) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS })

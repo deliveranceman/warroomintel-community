@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { requireAdmin2 } from '../../netlify/functions/_shared/access'
+import { MODEL_CHEAP } from '../../netlify/lib/models'
 
 const { token: airtableToken } = JSON.parse(process.env.AIRTABLE || '{}')
 
@@ -50,7 +51,7 @@ Write the summary now:`
               'anthropic-version': '2023-06-01',
             },
             body: JSON.stringify({
-              model: 'claude-haiku-4-5-20251001',
+              model: MODEL_CHEAP,
               max_tokens: 600,
               messages: [{ role: 'user', content: prompt }],
             }),

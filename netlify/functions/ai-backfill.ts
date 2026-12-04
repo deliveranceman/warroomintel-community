@@ -1,4 +1,5 @@
 import { requireAdmin2 } from './_shared/access'
+import { MODEL_CHEAP } from '../lib/models'
 
 const { token: airtableToken } = JSON.parse(process.env.AIRTABLE || '{}')
 const AIRTABLE_TOKEN = airtableToken!
@@ -169,7 +170,7 @@ Return ONLY JSON (no markdown, start with {):
         method:  'POST',
         headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_KEY, 'anthropic-version': '2023-06-01' },
         body: JSON.stringify({
-          model:      'claude-haiku-4-5-20251001',
+          model:      MODEL_CHEAP,
           max_tokens: 600,
           messages:   [{ role: 'user', content: prompt }],
         }),

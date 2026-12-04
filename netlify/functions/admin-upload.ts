@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { requireAdmin2 } from './_shared/access'
 import { slugifyTitle } from './_shared/slugify'
 import { findDuplicateResource } from './_shared/resourceDedup'
+import { MODEL_CHEAP } from '../lib/models'
 
 const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey, bucket: supabaseBucket } = JSON.parse(process.env.SUPABASE || '{}')
 
@@ -99,7 +100,7 @@ Respond with valid JSON only.`
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model: 'claude-haiku-4-5',
+          model: MODEL_CHEAP,
           max_tokens: 500,
           messages: [{ role: 'user', content: prompt }],
         }),

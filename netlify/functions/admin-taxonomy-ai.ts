@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin2 } from './_shared/access'
 import { generateSlug } from './_shared/spiritWrite'
+import { MODEL_CHEAP } from '../lib/models'
 
 const { token: airtableToken } = JSON.parse(process.env.AIRTABLE || '{}')
 const AIRTABLE_TOKEN  = airtableToken!
@@ -138,7 +139,7 @@ async function classifySpirit(record: any): Promise<any | null> {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: MODEL_CHEAP,
         max_tokens: 200,
         system: 'Return ONLY valid JSON. No markdown, no code blocks, no explanation. Start with { end with }.',
         messages: [{ role: 'user', content: prompt }],
