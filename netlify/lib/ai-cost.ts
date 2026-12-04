@@ -4,14 +4,17 @@ const { url: supabaseUrl, serviceRoleKey: supabaseServiceKey } = JSON.parse(proc
 
 // USD per token. Anthropic list prices per 1M tokens ÷ 1e6. Single source of truth.
 type Rate = { input: number; output: number }
+// Retired models are kept so historical rows still price correctly.
 const MODEL_RATES: Record<string, Rate> = {
-  'claude-sonnet-4-5':         { input: 3 / 1e6, output: 15 / 1e6 },
+  'claude-sonnet-5-5':         { input: 2 / 1e6, output: 10 / 1e6 },
+  'claude-sonnet-4-6':         { input: 3 / 1e6, output: 15 / 1e6 },
+  'claude-sonnet-4-5':         { input: 3 / 1e6, output: 15 / 1e6 }, // retired 2026-11-30
   'claude-haiku-4-5':          { input: 1 / 1e6, output: 5 / 1e6 },
   'claude-haiku-4-5-20251001': { input: 1 / 1e6, output: 5 / 1e6 },
 }
 
-// Unknown model → assume the most expensive (sonnet) so we never undercount spend.
-const DEFAULT_RATE: Rate = MODEL_RATES['claude-sonnet-4-5']
+// Unknown model → assume the most expensive listed rate so we never undercount spend.
+const DEFAULT_RATE: Rate = { input: 3 / 1e6, output: 15 / 1e6 }
 
 // Flat per-query cost for an OpenAI text-embedding-3-small lookup (tiny, approximated).
 export const EMBEDDING_COST_USD = 0.000002
